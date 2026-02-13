@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskify - Interactive Task Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary:       #1e4d8c;
+            --primary-dark:  #163a6b;
+            --primary-light: #2e6bc4;
+            --accent:        #4a90d9;
+            --accent-soft:   #d0e8f7;
+            --danger:        #c0392b;
+            --success:       #2e7d32;
+            --success-soft:  #e8f5e9;
+            --beige:         #f5f0e8;
+            --beige-dark:    #ede5d5;
+            --beige-deep:    #d9cdb8;
+            --sand:          #c8b89a;
+            --text-dark:     #2c2416;
+            --text-mid:      #5a4f42;
+            --text-light:    #9a8e82;
+            --border:        #ddd4c4;
+            --white:         #fefcf8;
+           
+            /* Dark mode */
+            --dm-bg:       #1a1e2e;
+            --dm-surface:  #242840;
+            --dm-surface2: #2e3350;
+            --dm-border:   #3a4060;
+            --dm-text:     #e8e2d8;
+            --dm-muted:    #9a9ab8;
+        }
+
+        /* BODY */
+        body 
+        {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--beige);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(30,77,140,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(200,184,154,0.5) 0%, transparent 50%);
+            min-height: 100vh;
+            padding: 32px 20px;
+            transition: background 0.4s;
+        }
+       
+        body.dark-mode 
+        {
+            background: var(--dm-bg);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(46,107,196,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(30,77,140,0.08) 0%, transparent 50%);
+        }
+
+        /* CONTAINER */
+        .container 
+        {
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 2px 4px rgba(30,77,140,0.04),
+                        0 8px 24px rgba(30,77,140,0.08),
+                        0 24px 64px rgba(30,77,140,0.06);
+            overflow: hidden;
+            border: 1px solid var(--beige-deep);
+            transition: all 0.4s;
+        }
+       
+        body.dark-mode .container 
+        {
+            background: var(--dm-surface);
+            border-color: var(--dm-border);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+            color: var(--dm-text);
+        }
+
+        /* ── HEADER ── */
+        .header
+        {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 32px 28px 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before
+        {
+            content: ''; position: absolute;
+            top: -40px; right: -40px;
+            width: 180px; height: 180px;
+            background: rgba(255,255,255,0.05); border-radius: 50%;
+        }
+        .header::after {
+            content: ''; position: absolute;
+            bottom: -60px; left: -30px;
+            width: 220px; height: 220px;
+            background: rgba(255,255,255,0.04); border-radius: 50%;
+        }
+        .header .student-name 
+        {
+            font-size: 12px; font-weight: 500; letter-spacing: 1px;
+            text-transform: uppercase; opacity: 0.80;
+            margin-top: 8px; position: relative;
+        }
+        .header h1
+        {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 36px; font-weight: 700; letter-spacing: -0.5px;
+            margin-bottom: 4px; position: relative;
+        }
+        .header .subtitle 
+        {
+            opacity: 0.75; font-size: 13px; font-weight: 300;
+            letter-spacing: 0.5px; position: relative;
+        }
+        .theme-toggle 
+        {
+            position: absolute; top: 20px; right: 20px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: white; padding: 7px 16px; border-radius: 20px;
+            cursor: pointer; font-size: 12px; font-weight: 500;
+            font-family: 'DM Sans', sans-serif; letter-spacing: 0.5px;
+            transition: all 0.3s; backdrop-filter: blur(4px);
+        }
+        
+        .theme-toggle:hover 
+        { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+
+        /* ── STATS ── */
+        .stats
+        {
+            display: flex; justify-content: space-around;
+            padding: 20px 24px;
+            background: var(--beige-dark);
+            border-bottom: 1px solid var(--beige-deep);
+        }
+       
+        body.dark-mode .stats
+        { background: var(--dm-surface2); border-color: var(--dm-border); }
+        .stat 
+        { text-align: center; padding: 4px 12px; }
+        .stat-value 
+        {
+            font-size: 26px; font-weight: 700; color: var(--primary);
+            font-family: 'Playfair Display', serif; line-height: 1;
+        }
+        body.dark-mode .stat-value 
+      { color: var(--accent); }
+        .stat-label {
+            font-size: 11px; color: var(--text-light); margin-top: 5px;
+            letter-spacing: 0.8px; text-transform: uppercase; font-weight: 500;
+        }
+        body.dark-mode .stat-label { color: var(--dm-muted); }
+
+        /* ── CONTROLS ── */
+        .controls {
+            padding: 20px 24px; display: flex; gap: 10px; flex-wrap: wrap;
+            border-bottom: 1px solid var(--border); background: var(--white);
+        }
+        body.dark-mode .controls { border-color: var(--dm-border); background: var(--dm-surface); }
+        .input-group { flex: 1; min-width: 280px; }
+
+        /* #3 — Input focus styling */
+        input[type="text"] {
+            width: 100%; padding: 11px 16px;
+            border: 2px solid var(--beige-deep); border-radius: 10px;
+            font-size: 14px; font-family: 'DM Sans', sans-serif;
+            background: var(--beige); color: var(--text-dark); transition: all 0.3s;
+        }
+        body.dark-mode input[type="text"] {
+            background: var(--dm-surface2); color: var(--dm-text); border-color: var(--dm-border);
+        }
+        input[type="text"]:focus {
+            outline: none; border-color: var(--accent); background: var(--white);
+            box-shadow: 0 0 0 4px rgba(74,144,217,0.12);
+        }
+        body.dark-mode input[type="text"]:focus {
+            background: var(--dm-surface2); box-shadow: 0 0 0 4px rgba(74,144,217,0.15);
+        }
+        input[type="text"]::placeholder { color: var(--sand); }
+
+        /* ── BUTTONS ── */
+        .btn {
+            padding: 11px 22px; border: none; border-radius: 10px;
+            font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+            cursor: pointer; transition: all 0.25s;
+            display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.2px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white; box-shadow: 0 2px 8px rgba(30,77,140,0.3);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            transform: translateY(-2px); box-shadow: 0 4px 14px rgba(30,77,140,0.35);
+        }
+        .btn-danger {
+            background: var(--danger); color: white;
+            box-shadow: 0 2px 8px rgba(192,57,43,0.2);
+        }
+        .btn-danger:hover { background: #a93226; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(192,57,43,0.3); }
+        .btn-secondary {
+            background: var(--beige); color: var(--text-mid); border: 1.5px solid var(--beige-deep);
+        }
+        body.dark-mode .btn-secondary { background: var(--dm-surface2); color: var(--dm-text); border-color: var(--dm-border); }
+        .btn-secondary:hover { background: var(--beige-dark); border-color: var(--sand); color: var(--text-dark); }
+        body.dark-mode .btn-secondary:hover { background: var(--dm-border); }
+        .btn-icon { padding: 8px 14px; min-width: 58px; justify-content: center; font-size: 12px; }
+
+        /* ── BULK ACTIONS ── */
+        .bulk-actions {
+            padding: 14px 24px; background: var(--beige);
+            border-bottom: 1px solid var(--border);
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+        }
+        body.dark-mode .bulk-actions { background: var(--dm-surface2); border-color: var(--dm-border); }
+
+        /* ── SORT BAR ── */
+        .sort-buttons {
+            padding: 14px 24px; display: flex; gap: 8px;
+            border-top: 1px solid var(--border); background: var(--beige);
+        }
+        body.dark-mode .sort-buttons { border-color: var(--dm-border); background: var(--dm-surface2); }
+
+        /* ── TASK LIST ── */
+        .task-list { padding: 20px 24px; min-height: 280px; background: var(--white); }
+        body.dark-mode .task-list { background: var(--dm-surface); }
+
+        .task-item {
+            background: var(--beige); border: 1.5px solid var(--beige-deep);
+            border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 12px;
+            cursor: move; transition: all 0.25s; user-select: none;
+        }
+        body.dark-mode .task-item { background: var(--dm-surface2); border-color: var(--dm-border); }
+
+        /* #10 — Hover highlight */
+        .task-item:hover {
+            box-shadow: 0 4px 16px rgba(30,77,140,0.10);
+            transform: translateY(-2px); border-color: var(--accent); background: var(--white);
+        }
+        body.dark-mode .task-item:hover { background: var(--dm-border); border-color: var(--accent); }
+
+        .task-item.dragging { opacity: 0.45; transform: scale(0.98); }
+
+        /* #15 — Different color when completed */
+        .task-item.completed { background: var(--beige-dark); border-color: var(--beige-deep); }
+        body.dark-mode .task-item.completed { background: rgba(46,125,50,0.08); border-color: #3a6040; }
+        /* #14 — Strikethrough */
+        .task-item.completed .task-text { text-decoration: line-through; color: var(--text-light); }
+        body.dark-mode .task-item.completed .task-text { color: var(--dm-muted); }
+
+        /* #30 — Highlight selected */
+        .task-item.selected {
+            border-color: var(--accent); background: var(--accent-soft);
+            box-shadow: 0 0 0 3px rgba(74,144,217,0.12);
+        }
+        body.dark-mode .task-item.selected { background: rgba(74,144,217,0.1); border-color: var(--accent); }
+
+        /* #16 #20 — Editing state */
+        .task-item.editing {
+            border-color: var(--accent); background: var(--white);
+            cursor: default; box-shadow: 0 0 0 3px rgba(74,144,217,0.15);
+        }
+        .task-item.editing:hover { transform: none; }
+        body.dark-mode .task-item.editing { background: var(--dm-surface2); }
+
+        .task-checkbox { width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); flex-shrink: 0; }
+
+        .task-text { flex: 1; font-size: 14px; color: var(--text-dark); word-break: break-word; line-height: 1.5; }
+        body.dark-mode .task-text { color: var(--dm-text); }
+
+        /* Inline edit input */
+        .task-edit-input { display: none; flex: 1; }
+        .task-item.editing .task-text { display: none; }
+        .task-item.editing .task-edit-input { display: block; }
+        .task-edit-input input {
+            width: 100%; padding: 7px 10px;
+            border: 2px solid var(--accent); border-radius: 8px;
+            font-size: 14px; font-family: 'DM Sans', sans-serif;
+            background: var(--white); color: var(--text-dark);
+            box-shadow: 0 0 0 3px rgba(74,144,217,0.10);
+        }
+        body.dark-mode .task-edit-input input {
+            background: var(--dm-surface); color: var(--dm-text); border-color: var(--accent);
+        }
+
+        .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+        /* #25 — Icon buttons (✔ ✎ ✕) */
+        .btn-complete, .btn-edit-item, .btn-del-item {
+            border-radius: 8px; cursor: pointer; transition: all 0.2s;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 15px; padding: 6px 10px; min-width: 36px;
+            font-family: 'DM Sans', sans-serif; font-weight: 600; border-width: 1.5px; border-style: solid;
+        }
+        .btn-complete { background: var(--white); color: var(--success); border-color: #b2dfb4; }
+        .btn-complete:hover { background: var(--success-soft); border-color: var(--success); }
+        .btn-complete.is-done { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+        body.dark-mode .btn-complete { background: var(--dm-surface); border-color: #3a6040; color: #66bb6a; }
+        body.dark-mode .btn-complete.is-done { background: rgba(46,125,50,0.2); }
+
+        .btn-edit-item { background: var(--white); color: var(--primary); border-color: var(--beige-deep); }
+        .btn-edit-item:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+        body.dark-mode .btn-edit-item { background: var(--dm-surface); color: var(--accent); border-color: var(--dm-border); }
+        body.dark-mode .btn-edit-item:hover { background: var(--dm-border); }
+
+        .btn-del-item { background: var(--white); color: var(--danger); border-color: #f1b0aa; font-size: 14px; }
+        .btn-del-item:hover { background: #fdecea; border-color: var(--danger); }
+        body.dark-mode .btn-del-item { background: var(--dm-surface); border-color: #6b3030; color: #ef5350; }
+
+        /* #20 — Delete disabled while editing */
+        .btn-del-item:disabled { opacity: 0.3; cursor: not-allowed; }
+        .btn-del-item:disabled:hover { background: var(--white); border-color: #f1b0aa; transform: none; }
+
+        /* ── EMPTY STATE ── */
+        .empty-state { text-align: center; padding: 56px 20px; color: var(--text-light); }
+        .empty-state h3 {
+            margin: 14px 0 8px;
+            font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text-mid);
+        }
+        body.dark-mode .empty-state h3 { color: var(--dm-muted); }
+        .empty-state p { font-size: 13px; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 640px) {
+            body { padding: 0; }
+            .container { border-radius: 0; }
+            .controls, .bulk-actions { flex-direction: column; }
+            .input-group { min-width: 100%; }
+            .btn { width: 100%; justify-content: center; }
+            .task-actions { flex-wrap: wrap; }
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .task-item { animation: fadeSlideIn 0.28s ease; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>✦ Taskify</h1>
+        <p class="subtitle">A Simple Task Manager</p>
+        <p class="student-name">Judgely P. Fermato &nbsp;|&nbsp; BSIT-2D</p>
+        <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="totalTasks">0</div>
+            <div class="stat-label">Total</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="completedTasks">0</div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="editedTasks">0</div>
+            <div class="stat-label">Edited</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="deletedTasks">0</div>
+            <div class="stat-label">Deleted</div>
+        </div>
+    </div>
+
+    <!-- #1 button  #2 Enter key  #3 focus styling -->
+    <div class="controls">
+        <div class="input-group">
+            <input type="text" id="taskInput"
+                   placeholder="Add a new task and press Enter..."
+                   onkeydown="if(event.key==='Enter') addTask()">
+        </div>
+        <button class="btn btn-primary" onclick="addTask()">＋ Add Task</button>
+    </div>
+
+    <!-- #8 #9 select/deselect   #12 bulk delete -->
+    <div class="bulk-actions">
+        <button class="btn btn-secondary" onclick="selectAll()">☑ Select All</button>
+        <button class="btn btn-secondary" onclick="deselectAll()">☐ Deselect All</button>
+        <button class="btn btn-danger"    onclick="deleteSelected()">✕ Delete Selected</button>
+    </div>
+
+    <!-- #32 #33 #34 sort -->
+    <div class="sort-buttons">
+        <button class="btn btn-secondary btn-icon" onclick="sortAsc()"   title="Sort A-Z">A→Z</button>
+        <button class="btn btn-secondary btn-icon" onclick="sortDesc()"  title="Sort Z-A">Z→A</button>
+        <button class="btn btn-secondary btn-icon" onclick="resetSort()" title="Reset">↺ Reset</button>
+    </div>
+
+    <div class="task-list" id="taskList">
+        <div class="empty-state">
+            <div style="font-size:64px;opacity:0.3;">📋</div>
+            <h3>No tasks yet</h3>
+            <p>Add your first task to get started!</p>
+        </div>
+    </div>
+
+</div><!-- /.container -->
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let tasks        = [];
+let taskId       = 0;
+let deletedCount = 0;
+let editedCount  = 0;
+let draggedId    = null;
+let originalOrder = [];
+let activeEditId  = null;   // which task is currently being edited
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function esc(str){ return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── #26 Local Storage ──────────────────────────────────────────────────────
+function saveData(){
+    localStorage.setItem('taskify_final', JSON.stringify({
+        tasks, taskId, deleted:deletedCount, edited:editedCount, originalOrder
+    }));
+}
+function loadData(){
+    const raw = localStorage.getItem('taskify_final');
+    if(raw){
+        const d = JSON.parse(raw);
+        tasks         = d.tasks         || [];
+        taskId        = d.taskId        || 0;
+        deletedCount  = d.deleted       || 0;
+        editedCount   = d.edited        || 0;
+        originalOrder = d.originalOrder || [];
+    }
+    render();
+    updateStats();
+}
+
+// ── #1 #2 Add Task  (#4 empty  #5 duplicate) ───────────────────────────────
+function addTask(){
+    const inp  = document.getElementById('taskInput');
+    const text = inp.value.trim();
+    if(!text){ alert('Please enter a task!'); return; }                          // #4
+    if(tasks.find(t=>t.text.toLowerCase()===text.toLowerCase())){                // #5
+        alert('Task already exists!'); return;
+    }
+    tasks.push({ id:++taskId, text, completed:false, selected:false });
+    originalOrder.push(taskId);
+    inp.value = '';
+    inp.focus();
+    saveData(); render(); updateStats();
+}
+
+// ── #6 #7 Remove Task ─────────────────────────────────────────────────────
+function removeTask(id){
+    if(activeEditId === id) return;                                              // #20 safety
+    const t = tasks.find(t=>t.id===id);
+    if(t && confirm(`Delete: "${t.text}"?`)){                                   // #7
+        tasks = tasks.filter(t=>t.id!==id);
+        deletedCount++;                                                          // #13
+        saveData(); render(); updateStats();
+    }
+}
+
+// ── #8 #9 Select / Deselect ───────────────────────────────────────────────
+function toggleSelect(id){
+    const t = tasks.find(t=>t.id===id);
+    if(t){ t.selected = !t.selected; saveData(); refreshSelection(); }
+}
+function selectAll(){   tasks.forEach(t=>t.selected=true);  saveData(); refreshSelection(); }
+function deselectAll(){ tasks.forEach(t=>t.selected=false); saveData(); refreshSelection(); }
+
+// Update only selection classes/checkboxes — no full re-render
+function refreshSelection(){
+    tasks.forEach(t=>{
+        const el = document.querySelector(`[data-id="${t.id}"]`);
+        if(!el) return;
+        el.classList.toggle('selected', t.selected);
+        el.querySelector('.task-checkbox').checked = t.selected;
+    });
+}
+
+// ── #11 #12 Delete Selected ───────────────────────────────────────────────
+function deleteSelected(){
+    const sel = tasks.filter(t=>t.selected);
+    if(!sel.length){ alert('No tasks selected!'); return; }
+    if(confirm(`Delete ${sel.length} task(s)?`)){                               // #12
+        if(sel.find(t=>t.id===activeEditId)) activeEditId = null;
+        tasks = tasks.filter(t=>!t.selected);
+        deletedCount += sel.length;                                              // #13
+        saveData(); render(); updateStats();
+    }
+}
+
+// ── #14 #15 Toggle Complete ───────────────────────────────────────────────
+function toggleComplete(id){
+    const t = tasks.find(t=>t.id===id);
+    if(!t) return;
+    t.completed = !t.completed;
+    saveData();
+    // Update in-place (no full re-render)
+    const el = document.querySelector(`[data-id="${id}"]`);
+    if(el){
+        el.classList.toggle('completed', t.completed);
+        const btn = el.querySelector('.btn-complete');
+        btn.textContent = t.completed ? '↩' : '✔';
+        btn.classList.toggle('is-done', t.completed);
+        btn.title = t.completed ? 'Mark Incomplete' : 'Mark Complete';
+        el.querySelector('.task-text').style.textDecoration = t.completed ? 'line-through' : '';
+    }
+    updateStats();
+}
+
+// ── #16 #17 #18 #19 #20 #21 #22 Edit Task ────────────────────────────────
+function enterEdit(id){
+    if(activeEditId === id) return;
+    // Close any currently open edit first
+    if(activeEditId !== null) commitEdit(activeEditId, false);
+
+    const t = tasks.find(t=>t.id===id);
+    if(!t) return;
+    activeEditId = id;
+
+    const el = document.querySelector(`[data-id="${id}"]`);
+    if(!el) return;
+
+    el.classList.add('editing');
+    el.setAttribute('draggable','false');                     // block drag while editing
+
+    const delBtn = el.querySelector('.btn-del-item');
+    if(delBtn) delBtn.disabled = true;                        // #20 disable delete
+
+    const inp = el.querySelector('.task-edit-input input');
+    inp.value = t.text;
+    inp.focus();
+    inp.select();
+}
+
+function commitEdit(id, shouldAlert = true){
+    if(activeEditId !== id) return;
+
+    const t  = tasks.find(t=>t.id===id);
+    const el = document.querySelector(`[data-id="${id}"]`);
+    if(!t || !el){ activeEditId = null; return; }
+
+    const inp     = el.querySelector('.task-edit-input input');
+    const newText = inp.value.trim();
+
+    if(!newText){
+        if(shouldAlert) alert('Task cannot be empty!');
+        if(shouldAlert){ inp.focus(); return; }
+        // if blur/auto: silently revert
+    } else if(tasks.find(t=>t.id!==id && t.text.toLowerCase()===newText.toLowerCase())){
+        if(shouldAlert) alert('Task already exists!');                           // #22
+        if(shouldAlert){ inp.focus(); return; }
+    } else if(newText && t.text !== newText){
+        t.text = newText;
+        editedCount++;                                                           // #21
+        // Update visible text span in-place
+        el.querySelector('.task-text').textContent = newText;
+        saveData(); updateStats();
+    }
+
+    exitEdit(id);
+}
+
+function cancelEdit(id){
+    if(activeEditId !== id) return;
+    exitEdit(id);
+}
+
+function exitEdit(id){
+    const el = document.querySelector(`[data-id="${id}"]`);
+    if(el){
+        el.classList.remove('editing');
+        el.setAttribute('draggable','true');
+        const delBtn = el.querySelector('.btn-del-item');
+        if(delBtn) delBtn.disabled = false;
+    }
+    activeEditId = null;
+}
+
+// #17 — Enter saves, Escape cancels
+function onEditKeydown(e, id){
+    if(e.key === 'Enter'){  e.preventDefault(); commitEdit(id); }
+    else if(e.key === 'Escape'){ cancelEdit(id); }
+}
+
+// #18 — Blur saves the edit
+function onEditBlur(e, id){
+    // Small delay so clicking a button doesn't race with blur
+    setTimeout(()=>{ if(activeEditId === id) commitEdit(id, false); }, 150);
+}
+
+// #16 — Double-click on task text area opens edit
+function onTaskDblClick(e, id){
+    if(e.target.closest('button') || e.target.tagName === 'INPUT') return;
+    enterEdit(id);
+}
+
+// ── #27 Drag and Drop ─────────────────────────────────────────────────────
+function onDragStart(e, id){
+    if(activeEditId !== null){ e.preventDefault(); return; }
+    draggedId = id;
+    setTimeout(()=>{ const el=document.querySelector(`[data-id="${id}"]`); if(el) el.classList.add('dragging'); },0);
+}
+function onDragEnd(e){
+    document.querySelectorAll('.task-item').forEach(el=>el.classList.remove('dragging'));
+    draggedId = null;
+}
+function onDragOver(e){ e.preventDefault(); }
+function onDrop(e, targetId){
+    e.stopPropagation();
+    if(draggedId !== null && draggedId !== targetId){
+        const fi = tasks.findIndex(t=>t.id===draggedId);
+        const ti = tasks.findIndex(t=>t.id===targetId);
+        const [rem] = tasks.splice(fi,1);
+        tasks.splice(ti,0,rem);
+        saveData(); render();
+    }
+}
+
+// ── #32 #33 #34 Sort ──────────────────────────────────────────────────────
+function sortAsc(){  tasks.sort((a,b)=>a.text.localeCompare(b.text)); saveData(); render(); }
+function sortDesc(){ tasks.sort((a,b)=>b.text.localeCompare(a.text)); saveData(); render(); }
+function resetSort(){
+    tasks.sort((a,b)=>originalOrder.indexOf(a.id)-originalOrder.indexOf(b.id));
+    saveData(); render();
+}
+
+// ── Render (full rebuild) ──────────────────────────────────────────────────
+function render(){
+    const list = document.getElementById('taskList');
+    if(!tasks.length){
+        list.innerHTML = `
+            <div class="empty-state">
+                <div style="font-size:64px;opacity:0.3;">📋</div>
+                <h3>No tasks yet</h3>
+                <p>Add your first task to get started!</p>
+            </div>`;
+        return;
+    }
+    list.innerHTML = tasks.map(t=>`
+        <div class="task-item ${t.completed?'completed':''} ${t.selected?'selected':''}"
+             data-id="${t.id}"
+             draggable="true"
+             ondblclick="onTaskDblClick(event,${t.id})"
+             ondragstart="onDragStart(event,${t.id})"
+             ondragend="onDragEnd(event)"
+             ondragover="onDragOver(event)"
+             ondrop="onDrop(event,${t.id})">
+
+            <input type="checkbox" class="task-checkbox"
+                   ${t.selected?'checked':''}
+                   onclick="event.stopPropagation(); toggleSelect(${t.id})">
+
+            <span class="task-text">${esc(t.text)}</span>
+
+            <div class="task-edit-input">
+                <input type="text" value="${esc(t.text)}"
+                       onkeydown="onEditKeydown(event,${t.id})"
+                       onblur="onEditBlur(event,${t.id})">
+            </div>
+
+            <div class="task-actions">
+                <button class="btn-complete ${t.completed?'is-done':''}"
+                        onclick="event.stopPropagation(); toggleComplete(${t.id})"
+                        title="${t.completed?'Mark Incomplete':'Mark Complete'}">
+                    ${t.completed?'↩':'✔'}
+                </button>
+                <button class="btn-edit-item"
+                        onclick="event.stopPropagation(); enterEdit(${t.id})"
+                        title="Edit Task">✎</button>
+                <button class="btn-del-item"
+                        onclick="event.stopPropagation(); removeTask(${t.id})"
+                        title="Delete Task">✕</button>
+            </div>
+        </div>`).join('');
+}
+
+// ── #23 #24 #13 #21 Stats ─────────────────────────────────────────────────
+function updateStats(){
+    document.getElementById('totalTasks').textContent     = tasks.length;
+    document.getElementById('completedTasks').textContent = tasks.filter(t=>t.completed).length;
+    document.getElementById('editedTasks').textContent    = editedCount;
+    document.getElementById('deletedTasks').textContent   = deletedCount;
+}
+
+// ── #29 Theme ─────────────────────────────────────────────────────────────
+function toggleTheme(){
+    document.body.classList.toggle('dark-mode');
+    const dark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('taskify_theme', dark?'dark':'light');
+    document.getElementById('themeBtn').textContent = dark ? ' Light' : 'Dark';
+}
+function loadTheme(){
+    if(localStorage.getItem('taskify_theme')==='dark'){
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeBtn').textContent = ' Light';
+    }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+window.onload = ()=>{
+    loadTheme();
+    loadData();
+
+    // #11 — Delete key removes selected tasks (only when not typing)
+    document.addEventListener('keydown', e=>{
+        const tag = document.activeElement.tagName;
+        if(e.key==='Delete' && tag!=='INPUT' && tag!=='TEXTAREA'){
+            deleteSelected();
+        }
+    });
+
+    // #19 — Mobile: double-tap to edit
+    let lastTap = 0;
+    document.getElementById('taskList').addEventListener('touchend', e=>{
+        const item = e.target.closest('.task-item');
+        if(!item) return;
+        if(e.target.closest('button') || e.target.tagName==='INPUT') return;
+        const now = Date.now();
+        if(now - lastTap < 400 && now - lastTap > 0){
+            e.preventDefault();
+            enterEdit(parseInt(item.dataset.id));
+        }
+        lastTap = now;
+    });
+};
+</script>
+</body>
+</html>
